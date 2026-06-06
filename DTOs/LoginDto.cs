@@ -1,4 +1,4 @@
-namespace financeTracker.Api.DTOs;
+namespace FinanceTracker.Api.DTOs;
 
 public class LoginDto
 {

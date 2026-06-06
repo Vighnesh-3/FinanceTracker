@@ -1,5 +1,5 @@
 namespace FinanceTracker.Api.DTOs;
-public class RegisterDtO
+public class RegisterDto
 {
     public string Email{get;set;} = string.Empty;
 

@@ -1,8 +1,8 @@
 using System.Text;
 using financeTracker.Api.Data;
+using financeTracker.Api.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -26,6 +26,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJw
                 Encoding.UTF8.GetBytes(builder.Configuration["JwtSettings:Key"]!))
         };
 });
+builder.Services.AddScoped<AuthService>();
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())

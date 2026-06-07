@@ -2,6 +2,7 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 using financeTracker.Api.Data;
+using financeTracker.Api.Exceptions;
 using financeTracker.Api.Models;
  using FinanceTracker.Api.DTOs;
 using Microsoft.EntityFrameworkCore;
@@ -20,15 +21,15 @@ public class AuthService{
     public async Task<AuthResponseDto> LoginAsync(LoginDto dto)
     {
         var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == dto.Email);
-        if (user == null) throw new Exception("Invalid credentials");
+        if (user == null) throw new AppException("Invalid credentials",401);
         bool isValidPassword = BCrypt.Net.BCrypt.Verify(dto.Password, user.PasswordHash);
-        if (!isValidPassword) throw new Exception("Invalid credentials");
+        if (!isValidPassword) throw new AppException("Invalid credentials",401);
         return new AuthResponseDto { Token = GenerateJwtToken(user) };
     }
         public async Task<AuthResponseDto> RegisterAsync(RegisterDto dto)
         {
             var existingUser = await _context.Users.FirstOrDefaultAsync(u => u.Email == dto.Email);
-            if(existingUser != null) throw new Exception("Email already exists");
+            if(existingUser != null) throw new AppException("Email already exists",400);
             var passwordHash = BCrypt.Net.BCrypt.HashPassword(dto.Password);
             var user = new User
             {

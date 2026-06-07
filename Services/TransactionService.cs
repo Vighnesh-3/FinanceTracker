@@ -1,5 +1,6 @@
 using financeTracker.Api.Data;
 using financeTracker.Api.Dtos;
+using financeTracker.Api.Exceptions;
 using financeTracker.Api.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -57,7 +58,7 @@ public class TransactionService
     public async Task<TransactionDto> GetByIdAsync(int id, int userId)
     {
         var transaction = await _appDbContext.Transactions.FirstOrDefaultAsync(t => t.Id == id && t.UserId == userId);
-        if(transaction == null) throw new Exception("No Transactions for the User ID");
+        if(transaction == null) throw new AppException("No Transactions for the User ID",404);
         return new TransactionDto
         {
             Id = transaction.Id,
@@ -73,7 +74,7 @@ public class TransactionService
     public async Task DeleteAsync(int id, int userId)
     {
         var transaction = await _appDbContext.Transactions.FirstOrDefaultAsync(t => t.Id == id && t.UserId == userId);
-        if(transaction == null) throw new Exception("No transaction found");
+        if(transaction == null) throw new AppException("No transaction found",404);
         _appDbContext.Transactions.Remove(transaction);
         await _appDbContext.SaveChangesAsync();       
     }

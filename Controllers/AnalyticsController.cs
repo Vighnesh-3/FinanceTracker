@@ -23,4 +23,12 @@ public class AnalyticsController : ControllerBase
         var result = await _analyticsService.GetSpendingSummaryAsync(userId);
         return Ok(result);
     }
+
+    [HttpGet("monthly")]
+    public async Task<IActionResult> GetMonthlySummary()
+    {
+        var userId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
+        var result = await _analyticsService.GetMonthlySummaryAsync(userId);
+        return Ok(result);
+    }
 }

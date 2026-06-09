@@ -19,10 +19,10 @@ public class AnalyticsService
         var totalExpenses = await _appDbContext.Transactions.Where(t=> t.UserId == userId && t.TransactionType == TransactionType.Expense).SumAsync(t => t.Amount);
         var spendingByCategory = await _appDbContext.Transactions
     .Where(t => t.UserId == userId)
-    .GroupBy(t => new { t.CategoryId, t.Category.Name })
+    .GroupBy(t => new { t.CategoryId, CategoryName = t.Category!.Name })
     .Select(g => new
     {
-        CategoryName = g.Key.Name,
+        CategoryName = g.Key.CategoryName ?? "Uncategorized",
         Total = g.Sum(t => t.Amount)
     })
     .ToListAsync();
@@ -37,5 +37,25 @@ public class AnalyticsService
                 Total = s.Total
             }).ToList()
         };
+    }
+
+    public async Task<List<MonthlySpendingDto>> GetMonthlySummaryAsync(int userId)
+    {
+        var result = await _appDbContext.Transactions
+        .Where(t => t.UserId == userId)      // filter by userId
+        .GroupBy(t => new {t.Date.Year,t.Date.Month})    // group by year and month
+        .Select(g => new MonthlySpendingDto
+{
+    Year = g.Key.Year,
+    Month = g.Key.Month,
+    TotalIncome = g.Where(t => t.TransactionType == TransactionType.Income).Sum(t => t.Amount),
+    TotalExpenses = g.Where(t => t.TransactionType == TransactionType.Expense).Sum(t => t.Amount),
+    Balance = g.Where(t => t.TransactionType == TransactionType.Income).Sum(t => t.Amount) -
+              g.Where(t => t.TransactionType == TransactionType.Expense).Sum(t => t.Amount)
+})   // return MonthlySpendingDto shape
+.OrderByDescending(g => g.Year).ThenByDescending(g => g.Month)
+        .ToListAsync();
+    
+        return result;   
     }
 }

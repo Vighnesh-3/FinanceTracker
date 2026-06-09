@@ -10,4 +10,5 @@ public class Transaction
     public int UserId { get; set; }
     public int CategoryId { get; set; }
     public DateTime CreatedAt { get; set; }
+    public Category? Category { get; set; }
 }

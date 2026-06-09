@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using System.Text.Json.Serialization;
 using financeTracker.Api.Middleware;
+using FinanceTracker.Api.Services;
 
 AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
 var builder = WebApplication.CreateBuilder(args);
@@ -35,6 +36,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJw
 });
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<TransactionService>();
+builder.Services.AddScoped<AnalyticsService>();
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())

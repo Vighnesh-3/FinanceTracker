@@ -17,6 +17,5 @@ public class CreateTransactionDto
 
     [Required]
     public DateOnly Date { get; set; }
-    [Required]
-    public int CategoryId { get; set; }
+    public int? CategoryId { get; set; }
 }

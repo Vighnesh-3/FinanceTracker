@@ -8,7 +8,7 @@ public class Transaction
     public TransactionType TransactionType { get; set; }
     public DateOnly Date { get; set; }
     public int UserId { get; set; }
-    public int CategoryId { get; set; }
+    public int CategoryId { get; set; } 
     public DateTime CreatedAt { get; set; }
     public Category? Category { get; set; }
 }

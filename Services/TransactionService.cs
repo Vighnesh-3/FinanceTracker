@@ -9,12 +9,25 @@ namespace financeTracker.Api.Services;
 public class TransactionService
 {
     private readonly AppDbContext _appDbContext;
-    public TransactionService(AppDbContext appDbContext){
+    private readonly AiService _aiService;
+    public TransactionService(AppDbContext appDbContext,AiService aiService){
         _appDbContext = appDbContext;
+        _aiService = aiService;
     }
 
     public async Task<TransactionDto> CreateAsync(CreateTransactionDto createTransactionDto,int userId)
     {
+        var categoryId = createTransactionDto.CategoryId;
+
+        if (categoryId == null)
+        {
+            var suggestedCategory = await _aiService.CategorizeTransactionAsync(createTransactionDto.Description);
+            
+            var category = await _appDbContext.Categories
+                .FirstOrDefaultAsync(c => c.Name == suggestedCategory);
+            
+            categoryId = category?.Id ?? 1;
+        }
         var transaction = new Transaction
         {
             UserId = userId,
@@ -22,7 +35,7 @@ public class TransactionService
             Amount = createTransactionDto.Amount,
             TransactionType = createTransactionDto.TransactionType,
             Date = createTransactionDto.Date,
-            CategoryId = createTransactionDto.CategoryId,
+        CategoryId = categoryId!.Value,
             CreatedAt = DateTime.UtcNow 
         };
         await _appDbContext.Transactions.AddAsync(transaction);
@@ -34,7 +47,7 @@ public class TransactionService
             Amount = createTransactionDto.Amount,
             TransactionType = createTransactionDto.TransactionType,
             Date = createTransactionDto.Date,
-            CategoryId = createTransactionDto.CategoryId,
+            CategoryId = categoryId!.Value,
             CreatedAt = DateTime.UtcNow
         };
     }

@@ -37,6 +37,8 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJw
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<TransactionService>();
 builder.Services.AddScoped<AnalyticsService>();
+builder.Services.AddScoped<BudgetService>();
+builder.Services.AddScoped<AiService>();
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
